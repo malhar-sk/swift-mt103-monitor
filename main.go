@@ -6,8 +6,10 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"os/signal"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -79,6 +81,25 @@ func main() {
 	if err != nil || failRate < 0 || failRate > 1 {
 		panic("PIMON_FAIL_RATE must be a number between 0 and 1")
 	}
+	badRate, err := strconv.ParseFloat(env("PIMON_BAD_RATE", "0"), 64)
+	if err != nil || badRate < 0 || badRate > 1 {
+		panic("PIMON_BAD_RATE must be a number between 0 and 1")
+	}
+	if dir := os.Getenv("PIMON_EVENTS_DIR"); dir != "" {
+		w, err := swift.NewEventWriter(dir, time.Minute)
+		if err != nil {
+			panic(err)
+		}
+		swift.SetEventWriter(w)
+		stop := make(chan os.Signal, 1)
+		signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
+		go func() {
+			<-stop
+			w.Close()
+			os.Exit(0)
+		}()
+		fmt.Printf("pimon: writing event files to %s\n", dir)
+	}
 
 	conn, err := grpc.NewClient(otlpEndpoint,
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
@@ -122,11 +143,11 @@ func main() {
 	}
 
 	go swift.StartMonitor(ctx, broker)
-	go swift.StartProducer(ctx, broker, failRate)
+	go swift.StartProducer(ctx, broker, failRate, badRate)
 
 	http.Handle("/metrics", promhttp.Handler())
 	go http.ListenAndServe(metricsAddr, nil)
 
-	fmt.Printf("pimon: OTLP %s, Kafka %s, /metrics on %s, fail rate %.2f\n", otlpEndpoint, broker, metricsAddr, failRate)
+	fmt.Printf("pimon: OTLP %s, Kafka %s, /metrics on %s, fail rate %.2f, bad rate %.2f\n", otlpEndpoint, broker, metricsAddr, failRate, badRate)
 	select {}
 }

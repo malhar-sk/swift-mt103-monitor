@@ -87,6 +87,7 @@ func ackMessage(txID string) {
 		queueDepthVal = int64(len(pending))
 		metricMu.Unlock()
 		fmt.Printf("[ACK] %s\n", txID)
+		events.Write("acked", txID, "", "")
 	}
 }
 
@@ -102,6 +103,7 @@ func sweepSLA(now time.Time, limit time.Duration) int {
 	for id, msg := range pending {
 		if now.Sub(msg.sentAt) > limit {
 			fmt.Printf("[SLA BREACH] %s unacked for >%s\n", id, limit)
+			events.Write("sla_breach", id, "", "")
 			delete(pending, id)
 			n++
 		}
@@ -158,6 +160,7 @@ func StartMonitor(ctx context.Context, brokerAddr string) {
 		pendingMu.Lock()
 		if seen[txID] {
 			fmt.Printf("[DUPLICATE] %s\n", txID)
+			events.Write("duplicate", txID, "", "")
 			metricMu.Lock()
 			msgDupCount++
 			metricMu.Unlock()
