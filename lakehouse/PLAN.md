@@ -15,7 +15,7 @@ Branch: `lakehouse`. One part per day. Each run first checks what broke since th
 | 6 | `lakehouse/measure.py`: injected-bad caught, valid wrongly quarantined, bronze = silver + quarantine reconciliation; README section with honest results (blank until run on Databricks) | done 2026-12-10 |
 
 ## Needs the owner
-- All six parts are built and tested offline. The pipeline has not run on Databricks yet: it runs live only after a Databricks Free Edition workspace exists and `DATABRICKS_HOST` /
+- All six parts are built, tested offline, and ran live on Databricks Free Edition on 2026-12-10 (results in lakehouse/README.md). Rerunning needs `DATABRICKS_HOST` /
   `DATABRICKS_TOKEN` are set locally. See lakehouse/README.md, "Run it on Databricks".
 - Merging `lakehouse` into `main` waits for the owner's approval.
 

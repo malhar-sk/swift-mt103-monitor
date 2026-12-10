@@ -53,7 +53,25 @@ Three things keep the numbers trustworthy:
 
 Read the catch rate for what it is: the injected faults are the four defects the checks were written
 for, so 100% shows the checks and the plumbing work end to end, not that they would catch unknown
-defects. Numbers from a live Databricks run: **not run yet** (see "Run it on Databricks").
+defects.
+
+## Live run on Databricks (Free Edition, serverless, 2026-12-10)
+
+The same hour of traffic, uploaded with `upload.py` (61 files) and processed by the pipeline:
+
+| | |
+|---|---|
+| First run | completed in about 75 s, every table built, 0 rows dropped by any expectation |
+| `bronze_events` → `silver_events` | 13,285 → 13,285 (all three envelope checks passed on every row) |
+| Reconciliation | 6,085 sent = 5,463 `silver_payments` + 622 `quarantine_payments` |
+| `gold_quality_scorecard` | 150/150 bad BIC, 157/157 bad currency, 166/166 bad date, 149/149 non-positive amount; 0 of 5,463 valid wrongly quarantined |
+| `gold_sla_per_minute` | 59 breaches of 6,085 sent (0.97%) |
+| `gold_ack_latency` | median p50 1,511 ms, worst minute p95 1,997 ms |
+| Replay test | one already-processed file uploaded again under a new name: `bronze_events` grew by its 220 rows, `silver_events` and every table after it stayed exactly the same (incremental run: 62 s) |
+
+The live numbers match the offline `measure.py` run, which is the point: the Spark rules and the
+reference validator agree. The pipeline was created through the REST API with the settings in
+`databricks.yml`; deploying with `databricks bundle deploy` itself has not been tried yet.
 
 Reproduce: `python sample_events.py --out events --minutes 60 --bad-rate 0.1 --seed 7` then
 `python measure.py --dir events`.
