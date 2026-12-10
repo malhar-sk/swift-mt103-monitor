@@ -52,6 +52,11 @@ flowchart LR
   P -- /metrics --> PR[Prometheus-style scrape]
 ```
 
+## Payments lakehouse
+
+[lakehouse/](lakehouse/README.md) lands these messages in a Databricks lakehouse (bronze, silver, gold) with
+data-quality checks measured against deliberately broken messages (`PIMON_BAD_RATE`).
+
 ## Build and run
 
 Needs Go (see `go.mod`), and a reachable Kafka broker and OTel collector.

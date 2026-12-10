@@ -37,6 +37,10 @@ type EventWriter struct {
 // partName is the file currently being written. It is never uploaded.
 const partName = "current.jsonl.part"
 
+// TimeLayout is the event timestamp format: UTC with exactly 6 fractional digits, so Spark
+// can parse it with one fixed pattern (Spark timestamps stop at microseconds).
+const TimeLayout = "2006-01-02T15:04:05.000000Z07:00"
+
 // NewEventWriter creates dir if needed and returns a writer that rolls files every interval.
 func NewEventWriter(dir string, every time.Duration) (*EventWriter, error) {
 	if every <= 0 {
@@ -65,7 +69,7 @@ func (w *EventWriter) Write(kind, txID, raw, fault string) {
 		}
 		w.f, w.started = f, now
 	}
-	line, err := json.Marshal(Event{Kind: kind, TxID: txID, Raw: raw, Fault: fault, TS: now.UTC().Format(time.RFC3339Nano)})
+	line, err := json.Marshal(Event{Kind: kind, TxID: txID, Raw: raw, Fault: fault, TS: now.UTC().Format(TimeLayout)})
 	if err != nil {
 		fmt.Printf("[EVENTS] encode: %v\n", err)
 		return

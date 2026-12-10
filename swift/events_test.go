@@ -78,7 +78,10 @@ func TestEventWriterWritesJSONLines(t *testing.T) {
 	if evs[1].Kind != "acked" || evs[1].Raw != "" || evs[1].Fault != "" {
 		t.Fatalf("bad acked event: %+v", evs[1])
 	}
-	if _, err := time.Parse(time.RFC3339Nano, evs[0].TS); err != nil {
+	if !regexp.MustCompile(`^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}Z$`).MatchString(evs[0].TS) {
+		t.Fatalf("timestamp %q is not UTC with 6 fractional digits", evs[0].TS)
+	}
+	if _, err := time.Parse(TimeLayout, evs[0].TS); err != nil {
 		t.Fatalf("bad timestamp %q", evs[0].TS)
 	}
 }

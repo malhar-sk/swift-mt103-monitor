@@ -1,0 +1,36 @@
+# Databricks Asset Bundle for the payments pipeline.
+# Deploy from this folder with the Databricks CLI:
+#   databricks bundle validate
+#   databricks bundle deploy
+#   databricks bundle run payments_lakehouse
+bundle:
+  name: payments-lakehouse
+
+sync:
+  exclude:
+    - .venv
+    - events
+    - "**/__pycache__"
+    - .pytest_cache
+
+resources:
+  pipelines:
+    payments_lakehouse:
+      name: payments-lakehouse
+      catalog: workspace
+      schema: payments
+      serverless: true
+      continuous: false
+      photon: true
+      root_path: .
+      libraries:
+        - file:
+            path: ./pipeline.py
+      configuration:
+        lakehouse.landing_path: /Volumes/workspace/payments/landing/events
+        lakehouse.src_path: ${workspace.file_path}
+
+targets:
+  dev:
+    mode: development
+    default: true

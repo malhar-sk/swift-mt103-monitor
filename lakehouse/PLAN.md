@@ -9,14 +9,14 @@ Branch: `lakehouse`. One part per day. Each run first checks what broke since th
 |---|---|---|
 | 1 | Go: JSON-lines event writer (`PIMON_EVENTS_DIR`), labelled bad-message injection (`PIMON_BAD_RATE`), Go tests | done 2026-12-10 |
 | 2 | Python: `lakehouse/mt103.py` parses an MT103 string (BICs, 32A date/currency/amount) and validates it, returning a list of reasons; pytest; CI job for pytest | done 2026-12-10 (37 tests) |
-| 3 | Python: `lakehouse/sample_events.py` writes offline event files in the same shape as the Go writer (so nothing needs Kafka or the Pi); `lakehouse/upload.py` pushes finished `events-*.jsonl` files to a Unity Catalog Volume via the Databricks Files API, with `--dry-run`; host and token from env only | todo |
-| 4 | Databricks pipeline (Lakeflow Declarative Pipelines, Python): bronze (Auto Loader over the Volume), silver (parsed, de-duplicated, expectations) and a quarantine table with the reason; transform logic unit-tested locally | todo |
-| 5 | Gold tables: per-minute SLA breach rate, ack latency p50/p95, volume per sender→receiver corridor; `lakehouse/dashboard.sql` | todo |
-| 6 | `lakehouse/measure.py`: injected-bad caught, valid wrongly quarantined, bronze = silver + quarantine reconciliation; README section with honest results (blank until run on Databricks) | todo |
+| 3 | Python: `lakehouse/sample_events.py` writes offline event files in the same shape as the Go writer (so nothing needs Kafka or the Pi); `lakehouse/upload.py` pushes finished `events-*.jsonl` files to a Unity Catalog Volume via the Databricks Files API, with `--dry-run`; host and token from env only | done 2026-12-10 |
+| 4 | Databricks pipeline (Lakeflow Declarative Pipelines, Python): bronze (Auto Loader over the Volume), silver (parsed, de-duplicated, expectations) and a quarantine table with the reason; transform logic unit-tested locally | done 2026-12-10 |
+| 5 | Gold tables: per-minute SLA breach rate, ack latency p50/p95, volume per sender→receiver corridor; `lakehouse/dashboard.sql` | done 2026-12-10 |
+| 6 | `lakehouse/measure.py`: injected-bad caught, valid wrongly quarantined, bronze = silver + quarantine reconciliation; README section with honest results (blank until run on Databricks) | done 2026-12-10 |
 
 ## Needs the owner
-- Parts 4–6 run live only after a Databricks Free Edition workspace exists and `DATABRICKS_HOST` /
-  `DATABRICKS_TOKEN` are set locally. Until then they are built and unit-tested offline.
+- All six parts are built and tested offline. The pipeline has not run on Databricks yet: it runs live only after a Databricks Free Edition workspace exists and `DATABRICKS_HOST` /
+  `DATABRICKS_TOKEN` are set locally. See lakehouse/README.md, "Run it on Databricks".
 - Merging `lakehouse` into `main` waits for the owner's approval.
 
 ## Event file format (part 1)
