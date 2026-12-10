@@ -16,7 +16,7 @@ Branch: `lakehouse`. One part per day. Each run first checks what broke since th
 
 ## Needs the owner
 - All six parts are built, tested offline, and ran live on Databricks Free Edition on 2026-12-10 (results in lakehouse/README.md). Rerunning needs `DATABRICKS_HOST` /
-  `DATABRICKS_TOKEN` are set locally. See lakehouse/README.md, "Run it on Databricks".
+  `DATABRICKS_TOKEN` set locally (or ~/.databrickscfg). See lakehouse/README.md, "Run it on Databricks".
 - Merging `lakehouse` into `main` waits for the owner's approval.
 
 ## Event file format (part 1)
