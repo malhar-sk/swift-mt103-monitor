@@ -52,6 +52,11 @@ flowchart LR
   P -- /metrics --> PR[Prometheus-style scrape]
 ```
 
+## Payments lakehouse
+
+[lakehouse/](lakehouse/README.md) lands these messages in a Databricks lakehouse (bronze, silver, gold) with
+data-quality checks measured against deliberately broken messages (`PIMON_BAD_RATE`).
+
 ## Build and run
 
 Needs Go (see `go.mod`), and a reachable Kafka broker and OTel collector.
@@ -73,6 +78,8 @@ PIMON_FAIL_RATE=0.15 \
 | `PIMON_OTLP_ENDPOINT` | `127.0.0.1:4317` | OTel collector (OTLP gRPC, no TLS: keep it on a private network) |
 | `PIMON_METRICS_ADDR` | `127.0.0.1:9100` | Where `/metrics` listens |
 | `PIMON_FAIL_RATE` | `0.15` | Share of messages the producer drops before sending (0–1) |
+| `PIMON_BAD_RATE` | `0` | Share of messages deliberately broken (bad BIC, currency, amount or date) to test the lakehouse checks (0–1) |
+| `PIMON_EVENTS_DIR` | unset | If set, writes every message event as JSON lines here, one finished file per minute (see [lakehouse/PLAN.md](lakehouse/PLAN.md)) |
 
 On the Pi it runs as a systemd service (`sudo systemctl start pimon`) with these variables set to the Tailscale
 addresses of the collector and broker.

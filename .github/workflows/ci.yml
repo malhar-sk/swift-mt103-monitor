@@ -23,3 +23,21 @@ jobs:
         run: go test -race ./...
       - name: build (linux/arm64, the Raspberry Pi target)
         run: GOOS=linux GOARCH=arm64 go build -o pimon .
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: lakehouse/requirements.txt
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: install
+        run: pip install -r lakehouse/requirements.txt
+      - name: pytest
+        run: python -m pytest lakehouse -q
